@@ -31,6 +31,18 @@ For local schema development, `npm run db:migrate -- --name <migration-name>` cr
 
 The API listens on port `3000` by default. Genre and book routes are rooted at `/genres` and `/books`. Register and log in at `/auth/register` and `/auth/login`; use the returned bearer token for book creation, updates, and deletion. Those write routes require a user whose database role is `LIBRARIAN`. New registrations always receive the `PATRON` role; grant librarian access only through a trusted administrative database or account-management process.
 
+## Client
+
+The React/Vite catalog runs on port `5173` by default:
+
+```sh
+cd client
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` in `client/.env` to the NestJS API origin (by default, `http://localhost:3000`). The client provides title/author search, genre filtering, and book detail pages.
+
 ## Schema Decisions
 
 `Book` references `Genre` through `genreId` instead of embedding genre details in each book. A genre is shared by many books, so a normalized relation avoids duplicated genre names, lets us update a genre consistently, and allows PostgreSQL to enforce that every book points to an existing genre. The foreign key also makes it straightforward to query a genre and its catalog.
