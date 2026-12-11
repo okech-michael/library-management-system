@@ -1,6 +1,15 @@
 import { Link, Route, Routes } from "react-router-dom";
+import BorrowRequestPage from "./pages/BorrowRequestPage.jsx";
 import BookDetail from "./pages/BookDetail.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import LoginPage from "./pages/LoginPage.jsx";
+import ReadingListPage from "./pages/ReadingListPage.jsx";
+import RegisterPage from "./pages/RegisterPage.jsx";
+import SpaceBookingPage from "./pages/SpaceBookingPage.jsx";
+import Navbar from "./components/Navbar.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import { AuthProvider } from "./context/AuthContext.jsx";
+import { ReadingListProvider } from "./context/ReadingListContext.jsx";
 
 function NotFound() {
   return (
@@ -16,28 +25,40 @@ function NotFound() {
 
 export default function App() {
   return (
-    <div className="site-shell">
-      <header className="site-header">
-        <Link className="brand" to="/" aria-label="Library home">
-          <span className="brand-mark" aria-hidden="true">L</span>
-          <span className="brand-name">The Reading Room</span>
-        </Link>
-        <div className="header-note">
-          <span className="status-dot" aria-hidden="true" />
-          Your neighborhood library
+    <AuthProvider>
+      <ReadingListProvider>
+        <div className="site-shell">
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/books/:id" element={<BookDetail />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/reading-list" element={<ReadingListPage />} />
+            <Route
+              path="/borrow"
+              element={
+                <ProtectedRoute>
+                  <BorrowRequestPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/spaces/book"
+              element={
+                <ProtectedRoute>
+                  <SpaceBookingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          <footer className="site-footer">
+            <span>Good books make good company.</span>
+            <span>THE READING ROOM · EST. 2025</span>
+          </footer>
         </div>
-      </header>
-
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/books/:id" element={<BookDetail />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-
-      <footer className="site-footer">
-        <span>Good books make good company.</span>
-        <span>THE READING ROOM · EST. 2025</span>
-      </footer>
-    </div>
+      </ReadingListProvider>
+    </AuthProvider>
   );
 }

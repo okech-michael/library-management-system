@@ -2,14 +2,23 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
 
-export async function getJson(path, { signal } = {}) {
-  const response = await fetch(`${API_BASE_URL}${path}`, { signal });
+async function requestJson(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, options);
+  const contentType = response.headers.get("content-type") || "";
   let payload = null;
 
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
+  if (contentType.includes("application/json")) {
+    try {
+      payload = await response.json();
+    } catch (error) {
+      throw new Error("The API returned invalid JSON.", { cause: error });
+    }
+  } else {
+    const body = await response.text();
+    if (response.ok) {
+      throw new Error("The API returned an unexpected response.");
+    }
+    payload = body ? { message: body } : null;
   }
 
   if (!response.ok) {
@@ -20,4 +29,16 @@ export async function getJson(path, { signal } = {}) {
   }
 
   return payload;
+}
+
+export function getJson(path, { signal } = {}) {
+  return requestJson(path, { signal });
+}
+
+export function postJson(path, body) {
+  return requestJson(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 }

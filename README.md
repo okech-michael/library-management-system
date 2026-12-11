@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_URL` in `client/.env` to the NestJS API origin (by default, `http://localhost:3000`). The client provides title/author search, genre filtering, and book detail pages.
+Set `VITE_API_URL` in `client/.env` to the NestJS API origin (by default, `http://localhost:3000`). The client provides title/author search, genre filtering, book detail pages, and a locally persisted reading list. Login and registration use the API. Borrow and space booking requests are currently saved only in the browser because the API does not yet expose those endpoints.
 
 ## Schema Decisions
 

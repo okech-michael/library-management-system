@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getJson } from "../api.js";
+import { useReadingList } from "../context/ReadingListContext.jsx";
 
 const coverColors = {
   fiction: "#a9503d",
@@ -11,6 +12,7 @@ const coverColors = {
 
 export default function BookDetail() {
   const { id } = useParams();
+  const { books, addBook } = useReadingList();
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,6 +65,7 @@ export default function BookDetail() {
   }
 
   const coverColor = coverColors[book.genre?.slug] || "#56665b";
+  const isSaved = books.some((savedBook) => savedBook.id === book.id);
 
   return (
     <main className="page-content detail-page">
@@ -89,6 +92,14 @@ export default function BookDetail() {
             Every book is an invitation. Find this title on our shelves and
             make room for a new story.
           </p>
+          <button
+            className="primary-button detail-save-button"
+            type="button"
+            onClick={() => addBook(book)}
+            disabled={isSaved}
+          >
+            {isSaved ? "Saved to your reading list" : "Add to reading list"}
+          </button>
 
           <dl className="book-facts">
             <div>
