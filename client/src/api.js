@@ -35,10 +35,15 @@ export function getJson(path, { signal } = {}) {
   return requestJson(path, { signal });
 }
 
-export function postJson(path, body) {
+export function postJson(path, body, { token } = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
   return requestJson(path, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
   });
 }

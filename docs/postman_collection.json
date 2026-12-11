@@ -9,7 +9,9 @@
     { "key": "baseUrl", "value": "http://localhost:3000" },
     { "key": "jwt", "value": "" },
     { "key": "genreId", "value": "replace-with-genre-uuid" },
-    { "key": "bookId", "value": "replace-with-book-uuid" }
+    { "key": "bookId", "value": "replace-with-book-uuid" },
+    { "key": "spaceId", "value": "replace-with-space-uuid" },
+    { "key": "borrowRequestId", "value": "replace-with-borrow-request-uuid" }
   ],
   "item": [
     {
@@ -141,6 +143,90 @@
               "raw": "{\n  \"email\": \"patron@example.com\",\n  \"password\": \"replace-with-strong-password\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Borrow requests",
+      "item": [
+        {
+          "name": "Create borrow request",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookIds\": [\"{{bookId}}\"]\n}"
+            },
+            "url": "{{baseUrl}}/borrow-requests"
+          }
+        },
+        {
+          "name": "List borrow requests (Librarian)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/borrow-requests"
+          }
+        },
+        {
+          "name": "Update borrow status (Librarian)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CHECKED_OUT\"\n}" },
+            "url": "{{baseUrl}}/borrow-requests/{{borrowRequestId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "List available spaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/spaces"
+          }
+        },
+        {
+          "name": "Create booking",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spaceId\": \"{{spaceId}}\",\n  \"startTime\": \"2027-01-15T10:00:00.000Z\",\n  \"endTime\": \"2027-01-15T11:00:00.000Z\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "List bookings (Librarian)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings"
           }
         }
       ]

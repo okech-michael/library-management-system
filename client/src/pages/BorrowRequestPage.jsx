@@ -1,14 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { appendLocalRequest } from "../localRequests.js";
+import { postJson } from "../api.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useReadingList } from "../context/ReadingListContext.jsx";
 
 export default function BorrowRequestPage() {
   const { books } = useReadingList();
+  const { token } = useAuth();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setMessage("");
     setError("");
@@ -18,21 +21,21 @@ export default function BorrowRequestPage() {
       return;
     }
 
+    setSubmitting(true);
     try {
-      appendLocalRequest("library_borrow_requests", {
-        submittedAt: new Date().toISOString(),
-        books: books.map(({ id, title, author, isbn }) => ({
-          id,
-          title,
-          author,
-          isbn,
-        })),
-      });
-      setMessage(
-        "Your request is saved on this device. A librarian still needs to confirm availability.",
+      const request = await postJson(
+        "/borrow-requests",
+        { bookIds: books.map((book) => book.id) },
+        { token },
       );
+      const dueDate = request.dueDate
+        ? new Date(request.dueDate).toLocaleDateString()
+        : "to be confirmed";
+      setMessage(`Your borrow request was submitted. The due date is ${dueDate}.`);
     } catch (requestError) {
-      setError(requestError.message || "The request could not be saved.");
+      setError(requestError.message || "The request could not be submitted.");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -61,13 +64,14 @@ export default function BorrowRequestPage() {
         {error && <p className="form-error" role="alert">{error}</p>}
         {message && <p className="form-success" role="status">{message}</p>}
         <form onSubmit={handleSubmit}>
-          <button className="primary-button" type="submit" disabled={!books.length}>
-            Submit borrow request
+          <button
+            className="primary-button"
+            type="submit"
+            disabled={!books.length || submitting}
+          >
+            {submitting ? "Submitting…" : "Submit borrow request"}
           </button>
         </form>
-        <p className="local-only-note">
-          Requests are currently stored on this device; server-side borrowing is not connected yet.
-        </p>
       </section>
     </main>
   );

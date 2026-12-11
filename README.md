@@ -31,6 +31,8 @@ For local schema development, `npm run db:migrate -- --name <migration-name>` cr
 
 The API listens on port `3000` by default. Genre and book routes are rooted at `/genres` and `/books`. Register and log in at `/auth/register` and `/auth/login`; use the returned bearer token for book creation, updates, and deletion. Those write routes require a user whose database role is `LIBRARIAN`. New registrations always receive the `PATRON` role; grant librarian access only through a trusted administrative database or account-management process.
 
+Borrow requests are created from a patron's reading list with `POST /borrow-requests`; librarians can list requests and update their status. Marking a checked-out request as `RETURNED` records the return date and calculates any late fine. Patrons submit space requests to `POST /bookings`; overlapping active requests for a space are rejected. The space picker reads active spaces from `GET /bookings/spaces`, which are inserted by the seed.
+
 ## Client
 
 The React/Vite catalog runs on port `5173` by default:
@@ -41,7 +43,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_URL` in `client/.env` to the NestJS API origin (by default, `http://localhost:3000`). The client provides title/author search, genre filtering, book detail pages, and a locally persisted reading list. Login and registration use the API. Borrow and space booking requests are currently saved only in the browser because the API does not yet expose those endpoints.
+Set `VITE_API_URL` in `client/.env` to the NestJS API origin (by default, `http://localhost:3000`). The client provides title/author search, genre filtering, book detail pages, a locally persisted reading list, and API-backed borrow and space booking requests.
 
 ## Schema Decisions
 

@@ -9,6 +9,24 @@ const genres = [
   { name: "History", slug: "history" },
 ];
 
+const spaces = [
+  {
+    name: "Quiet reading room",
+    description: "A peaceful spot for focused reading.",
+    capacity: 1,
+  },
+  {
+    name: "Study room",
+    description: "A private room for individual study.",
+    capacity: 2,
+  },
+  {
+    name: "Group study room",
+    description: "A shared table for collaborative work.",
+    capacity: 6,
+  },
+];
+
 const books = [
   { title: "Pride and Prejudice", author: "Jane Austen", isbn: "9780141439518", publishedYear: 1813, genre: "fiction" },
   { title: "To Kill a Mockingbird", author: "Harper Lee", isbn: "9780061120084", publishedYear: 1960, genre: "fiction" },
@@ -61,6 +79,18 @@ async function main(): Promise<void> {
         publishedYear: book.publishedYear,
         genreId,
       },
+    });
+  }
+
+  for (const space of spaces) {
+    await prisma.space.upsert({
+      where: { name: space.name },
+      update: {
+        description: space.description,
+        capacity: space.capacity,
+        isActive: true,
+      },
+      create: space,
     });
   }
 }

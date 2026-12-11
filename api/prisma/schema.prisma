@@ -12,14 +12,30 @@ enum Role {
   LIBRARIAN
 }
 
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  CHECKED_OUT
+  RETURNED
+  REJECTED
+}
+
+enum BookingStatus {
+  REQUESTED
+  CONFIRMED
+  CANCELLED
+}
+
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         Role     @default(PATRON)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String          @id @default(uuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           Role            @default(PATRON)
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 model Genre {
@@ -32,16 +48,71 @@ model Genre {
 }
 
 model Book {
-  id            String   @id @default(uuid())
+  id            String              @id @default(uuid())
   title         String
   author        String
-  isbn          String   @unique
+  isbn          String              @unique
   publishedYear Int?
-  totalCopies   Int      @default(1)
+  totalCopies   Int                 @default(1)
   genreId       String
-  genre         Genre    @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  genre         Genre               @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  borrowItems   BorrowRequestItem[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
 
   @@index([genreId])
+}
+
+model BorrowRequest {
+  id          String              @id @default(uuid())
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      BorrowStatus        @default(REQUESTED)
+  requestedAt DateTime            @default(now())
+  dueDate     DateTime
+  returnDate  DateTime?
+  fineAmount  Decimal             @default(0) @db.Decimal(10, 2)
+  items       BorrowRequestItem[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([userId, status])
+  @@index([dueDate])
+}
+
+model BorrowRequestItem {
+  borrowRequestId String
+  bookId          String
+  borrowRequest   BorrowRequest @relation(fields: [borrowRequestId], references: [id], onDelete: Cascade)
+  book            Book          @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@id([borrowRequestId, bookId])
+  @@index([bookId])
+}
+
+model Space {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String
+  capacity    Int       @default(1)
+  isActive    Boolean   @default(true)
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Booking {
+  id        String        @id @default(uuid())
+  userId    String
+  spaceId   String
+  startTime DateTime
+  endTime   DateTime
+  status    BookingStatus @default(REQUESTED)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space     Space         @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([spaceId, startTime, endTime, status])
+  @@index([userId])
 }
