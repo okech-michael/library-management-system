@@ -12,7 +12,7 @@ The API data layer uses Prisma with PostgreSQL.
    ```
 
 2. Copy `.env.example` to `.env` and set `DATABASE_URL` to your PostgreSQL connection string from the Supabase project's database connection settings. Supabase project URL and API keys are not a PostgreSQL connection string.
-3. Generate the Prisma client and apply the checked-in migrations:
+3. Set `JWT_SECRET` to a long, random value, then generate the Prisma client and apply the checked-in migrations:
 
    ```sh
    npm run prisma:generate
@@ -26,6 +26,10 @@ The API data layer uses Prisma with PostgreSQL.
    ```
 
 For local schema development, `npm run db:migrate -- --name <migration-name>` creates and applies a migration. The seed can be rerun safely: genres are keyed by slug and books by ISBN.
+
+## API
+
+The API listens on port `3000` by default. Genre and book routes are rooted at `/genres` and `/books`. Register and log in at `/auth/register` and `/auth/login`; use the returned bearer token for book creation, updates, and deletion. Those write routes require a user whose database role is `LIBRARIAN`. New registrations always receive the `PATRON` role; grant librarian access only through a trusted administrative database or account-management process.
 
 ## Schema Decisions
 
