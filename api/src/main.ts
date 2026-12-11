@@ -6,7 +6,15 @@ import { AppModule } from "./app.module";
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
-  app.enableCors();
+  const corsOrigins = process.env.CORS_ORIGINS
+    ?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (corsOrigins?.length) {
+    app.enableCors({ origin: corsOrigins });
+  } else {
+    app.enableCors();
+  }
   await app.listen(Number(process.env.PORT ?? 3000));
 }
 
