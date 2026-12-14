@@ -18,7 +18,7 @@ A library catalog and community-space booking app aligned with **UN Sustainable 
 - **API:** NestJS 11, Node.js, class-validator, Passport/JWT, bcrypt
 - **Data:** PostgreSQL, Prisma ORM
 - **Tests:** Jest, ts-jest, Supertest (unit and HTTP-level e2e tests)
-- **Deployment target:** Vercel for the React client and NestJS API (as separate projects); Supabase PostgreSQL
+- **Deployment target:** one Vercel project with separate React and NestJS services; Supabase PostgreSQL
 
 ## Local setup
 
@@ -35,6 +35,7 @@ Copy `api/.env.example` to `api/.env` and set:
 
 - `DATABASE_URL` to the Supabase **Session Pooler** PostgreSQL URI (or another reachable PostgreSQL URI).
 - `JWT_SECRET` to a long random value.
+- Leave `API_GLOBAL_PREFIX` empty for local development.
 - `CORS_ORIGINS` to `http://localhost:5173` for local development.
 
 Then run:
@@ -85,6 +86,8 @@ The database-backed e2e suite replaces Prisma with a test double; the fine-calcu
 | Borrowing | `POST /borrow-requests`; librarian-only `GET /borrow-requests` and `PATCH /borrow-requests/:id` |
 | Spaces | `GET /bookings/spaces`; authenticated `POST /bookings`; librarian-only `GET /bookings` |
 
+On Vercel, the API routes are served under the `/api` prefix (for example, `/api/books`). Locally they remain at the root paths shown above.
+
 New users are patrons. Grant librarian access only through a trusted administrative process.
 
 ## Screenshots
@@ -101,10 +104,10 @@ These are local UI previews rendered against mocked catalog data; they are not s
 
 ## Live deployment URLs
 
-- **Client (Vercel):** Pending deployment.
-- **API:** Pending deployment.
+- **Vercel project (client and API):** Pending deployment.
+- **API path on the Vercel domain:** `/api/*`
 
-Do not treat the localhost development URLs as public deployment links. See [DEPLOYMENT.md](DEPLOYMENT.md) for the two Vercel project setup steps.
+Do not treat the localhost development URLs as public deployment links. See [DEPLOYMENT.md](DEPLOYMENT.md) for the Vercel multi-service setup.
 
 ## Schema decisions
 

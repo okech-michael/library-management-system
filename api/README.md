@@ -28,4 +28,4 @@ npm run start:dev
 
 ## Vercel deployment
 
-The API can run on Vercel as a NestJS Function. Create a Vercel project for this repository with **Root Directory** set to `api`; Vercel detects `src/main.ts` automatically. Set the install command to `npm ci && npm run prisma:generate`, then configure `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS` in the Vercel project's environment variables. Apply migrations and seed the database from a trusted environment before relying on the deployed API. See the [deployment guide](../DEPLOYMENT.md) for complete steps.
+The repository root [`vercel.json`](../vercel.json) defines the API and client as services in one Vercel project. Vercel builds the API from `api/` and routes public `/api/*` requests to it. Set `API_GLOBAL_PREFIX=api` in the Vercel project so NestJS routes match that prefix; leave it unset locally. Configure `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS` as Vercel environment variables. Apply migrations and seed the database from a trusted environment before relying on the deployed API. See the [deployment guide](../DEPLOYMENT.md) for complete steps.

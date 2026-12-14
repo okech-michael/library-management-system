@@ -13,6 +13,6 @@ Set `VITE_API_URL` in `.env` to the NestJS API origin. The default local API is 
 
 ## Vercel
 
-Create a Vercel project with the repository root directory set to `client`. Set `VITE_API_URL` in the Vercel project environment variables to the deployed API origin. Vercel uses `vercel.json` for client-side route fallback.
+The repository root [`vercel.json`](../vercel.json) configures the client and API as services in one Vercel project. The client is built from `client/`; the top-level `/api/*` rewrite sends API requests to the NestJS service. Production requests default to the same-origin `/api` path, so `VITE_API_URL` does not need to be set in Vercel. Local development defaults to `http://localhost:3000` and can still be overridden with `VITE_API_URL`.
 
 Run `npm run build` to verify the production bundle locally.

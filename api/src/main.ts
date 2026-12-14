@@ -5,6 +5,12 @@ import { AppModule } from "./app.module";
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  const apiGlobalPrefix = process.env.API_GLOBAL_PREFIX
+    ?.trim()
+    .replace(/^\/+|\/+$/g, "");
+  if (apiGlobalPrefix) {
+    app.setGlobalPrefix(apiGlobalPrefix);
+  }
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   const corsOrigins = process.env.CORS_ORIGINS
     ?.split(",")

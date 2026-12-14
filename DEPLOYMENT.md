@@ -2,22 +2,25 @@
 
 ## Deployment status
 
-No public deployment URLs have been provisioned yet. Add the actual Vercel client and API URLs here and in the root README after deployment; do not use localhost URLs as production links.
+No public deployment URL has been provisioned yet. Add the actual Vercel URL here and in the root README after deployment; do not use localhost URLs as production links.
 
 ## Architecture
 
-- Deploy `client/` and `api/` as **two separate Vercel projects** from this repository. Set each project's Root Directory to its respective folder.
-- Vercel detects the NestJS entry point at `api/src/main.ts` and runs the API as a Vercel Function. No separate persistent Node host or custom serverless adapter is required.
-- Use Supabase PostgreSQL for persistent data.
+The root [`vercel.json`](vercel.json) deploys two services as **one Vercel project**:
+
+- `client` builds the Vite app from `client/` and receives all public paths other than `/api/*`.
+- `api` builds the NestJS app from `api/` and receives public `/api/*` requests.
+- The browser calls the API at the same origin under `/api`; no server-side service binding is needed.
+- Supabase PostgreSQL stores persistent data.
 
 ## 1. Prepare Supabase PostgreSQL
 
-1. In Supabase, open **Connect** and choose a PostgreSQL connection URI reachable from Vercel. The direct `db.<project-ref>.supabase.co` endpoint may resolve only to IPv6; use a Supabase pooler URI when required.
-2. Set `DATABASE_URL` in the API Vercel project's environment variables. Never commit the URI or database password.
-3. Generate a strong `JWT_SECRET`; set it only in the API Vercel project's environment variables.
+1. In Supabase, open **Connect** and choose a PostgreSQL connection URI reachable from Vercel. Use the Supabase pooler URI if the direct endpoint is not reachable or suitable for serverless connections.
+2. Keep the connection string private. Configure `DATABASE_URL` only in Vercel environment variables.
+3. Generate a strong `JWT_SECRET` and configure it only in Vercel environment variables.
 4. Do not use the Supabase publishable or secret API key as the PostgreSQL password.
 
-Apply migrations from a trusted local environment connected to the same database. From `api/`:
+Apply migrations and seed from a trusted environment connected to the same database. From `api/`:
 
 ```sh
 npm ci
@@ -28,42 +31,32 @@ npm run db:seed
 
 The seed inserts the sample catalog and bookable spaces. It is idempotent.
 
-## 2. Deploy the NestJS API to Vercel
+## 2. Configure and deploy the Vercel project
 
-Create a separate Vercel project for the API:
-
-1. Import the GitHub repository into Vercel.
-2. Set **Root Directory** to `api`. Vercel recognizes the NestJS app from `src/main.ts`.
-3. Leave the framework/build/output settings at their detected defaults. For a reliable Prisma Client generation, set the **Install Command** to:
-
-   ```sh
-   npm ci && npm run prisma:generate
-   ```
-
-4. Add these environment variables to the API Vercel project:
+1. Import the GitHub repository into Vercel and leave the **Root Directory** at the repository root so Vercel reads the root `vercel.json`.
+2. Set the following project environment variables for the deployments you intend to use:
    - `DATABASE_URL`: the Supabase PostgreSQL pooler connection string.
    - `JWT_SECRET`: a long, randomly generated secret.
-   - `CORS_ORIGINS`: the exact production client origin, such as `https://your-client.vercel.app`.
-5. Deploy the API. Its NestJS controllers are served at the project root (for example, `/books`, `/genres`, and `/auth/login`).
-6. Verify `GET /genres`, `GET /books`, and `GET /bookings/spaces` on the deployed API origin.
+   - `API_GLOBAL_PREFIX`: `api`. This makes NestJS routes match the public `/api/*` prefix; leave this unset for local development.
+   - `CORS_ORIGINS`: the exact Vercel origin if you want to restrict browser origins. For local development, use `http://localhost:5173`. The client and API are same-origin on Vercel.
+3. `vercel.json` configures the `api` service to install dependencies and generate Prisma Client, and the `client` service to build to `dist`. Do not set a project-level framework, build command, install command, or output directory that overrides these per-service settings.
+4. Deploy. The same Vercel domain serves the client at `/` and the API under `/api` (for example, `/api/books` and `/api/auth/login`).
+5. Verify the client at `/` and API endpoints such as `/api/genres`, `/api/books`, and `/api/bookings/spaces`.
+6. Add the actual Vercel URL to the root README and the status section above.
 
-For Preview deployments, allow the specific preview client origins you intend to use in `CORS_ORIGINS`. The API allows all origins when this variable is unset, which is convenient for local development but should not be used in production.
+The API is public only through the `/api/*` rewrite. The client is public for all other paths. Neither service is internal-only in this configuration.
 
-## 3. Deploy the React client to Vercel
+## 3. Local multi-service development
 
-1. Create a second Vercel project from the same GitHub repository.
-2. Set **Root Directory** to `client`; Vercel detects the Vite framework.
-3. Use `npm ci` as the install command, `npm run build` as the build command, and `dist` as the output directory.
-4. Add the build-time environment variable `VITE_API_URL` with the deployed API origin (for example `https://your-api.vercel.app`), with no trailing slash.
-5. Deploy and verify direct navigation to `/`, `/books/<id>`, `/login`, and `/spaces/book`. `client/vercel.json` rewrites client-side routes to the Vite entry point.
-6. Copy both real deployment URLs into the root README and the status section above.
+Install the Vercel CLI version required by the current [Vercel Services documentation](https://vercel.com/docs/services), then run `vercel dev` from the repository root to exercise the configured services and routing locally. For the existing independent local workflow, run the API on port `3000` and the Vite client on port `5173`; the client defaults to `http://localhost:3000`.
 
-## Troubleshooting notes
+## Troubleshooting
 
-- A failed database connection such as Prisma `P1001` means the function cannot reach the configured PostgreSQL endpoint. Check the Supabase pooler URI, port, password, and SSL mode.
-- A browser CORS error usually means the deployed client origin is missing from `CORS_ORIGINS`.
-- A Vercel build with requests going to `localhost` means `VITE_API_URL` was not set for the selected Vercel environment before building.
-- An unknown client route returning a Vercel 404 means the SPA rewrite configuration is missing or the client project root is not `client`. For API routes, confirm the API project root is `api` and NestJS was detected from `src/main.ts`.
-- Keep live URLs, real screenshots, and deployment issue resolutions truthful; do not publish placeholder values as if they were live.
-
-Vercel's [NestJS deployment guide](https://vercel.com/docs/frameworks/backend/nestjs) documents the entrypoint detection and function model used here. Vercel function limits apply, and functions should not rely on in-memory state persisting between invocations.
+- Prisma `P1001` means the API service cannot reach the configured PostgreSQL endpoint. Check the Supabase pooler URI, port, password, and SSL mode.
+- A `401` or `403` from auth-protected routes may mean `JWT_SECRET` differs between deployments or the request lacks a valid token.
+- A browser CORS error may mean `CORS_ORIGINS` does not include the browser's exact origin. The production client and API share an origin.
+- Requests going to `localhost` after deployment may mean `VITE_API_URL` was explicitly set to a local URL in Vercel; remove it so the production bundle uses `/api`.
+- API `404`s may mean `API_GLOBAL_PREFIX` is not set to `api`, or the request path does not start with `/api/`.
+- Client routes such as `/books/<id>` should load through the `client` service's SPA rewrite.
+- Vercel Services are in Beta; see the [Services documentation](https://vercel.com/docs/services) for current availability and limits.
+- Keep live URLs, real screenshots, and deployment issue resolutions truthful; do not publish placeholders as if they were live.
