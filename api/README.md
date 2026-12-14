@@ -25,3 +25,7 @@ npm run start:dev
 - `npm run db:migrate -- --name <name>` — create/apply a development migration.
 - `npm run db:deploy` — apply committed migrations in a deployment environment.
 - `npm run db:seed` — insert or update sample genres, books, and spaces.
+
+## Vercel deployment
+
+The API can run on Vercel as a NestJS Function. Create a Vercel project for this repository with **Root Directory** set to `api`; Vercel detects `src/main.ts` automatically. Set the install command to `npm ci && npm run prisma:generate`, then configure `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS` in the Vercel project's environment variables. Apply migrations and seed the database from a trusted environment before relying on the deployed API. See the [deployment guide](../DEPLOYMENT.md) for complete steps.

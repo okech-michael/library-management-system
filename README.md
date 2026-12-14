@@ -18,7 +18,7 @@ A library catalog and community-space booking app aligned with **UN Sustainable 
 - **API:** NestJS 11, Node.js, class-validator, Passport/JWT, bcrypt
 - **Data:** PostgreSQL, Prisma ORM
 - **Tests:** Jest, ts-jest, Supertest (unit and HTTP-level e2e tests)
-- **Deployment target:** Vercel for the client; a Node web-service host for the NestJS API; Supabase PostgreSQL
+- **Deployment target:** Vercel for the React client and NestJS API (as separate projects); Supabase PostgreSQL
 
 ## Local setup
 
@@ -104,7 +104,7 @@ These are local UI previews rendered against mocked catalog data; they are not s
 - **Client (Vercel):** Pending deployment.
 - **API:** Pending deployment.
 
-Do not treat the localhost development URLs as public deployment links. See [DEPLOYMENT.md](DEPLOYMENT.md) for the Vercel client setup and API hosting steps.
+Do not treat the localhost development URLs as public deployment links. See [DEPLOYMENT.md](DEPLOYMENT.md) for the two Vercel project setup steps.
 
 ## Schema decisions
 
